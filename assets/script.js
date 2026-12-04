@@ -158,7 +158,12 @@ function addFiles(files) {
     );
   }
 
-  selectedFiles = [...selectedFiles, ...pdfFiles];
+  selectedFiles = [...selectedFiles, ...pdfFiles].sort((a, b) =>
+    a.name.localeCompare(b.name, "pt-BR", {
+      numeric: true,
+      sensitivity: "base",
+    }),
+  );
   updateFileList();
   updateMergeButton();
 }

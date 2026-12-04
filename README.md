@@ -8,6 +8,7 @@ Aplicação web simples e moderna para mesclar arquivos PDF e converter imagens 
 - 🧭 Acesso às ferramentas por abas na página principal
 - 📁 Suporte para drag & drop de arquivos
 - 🔄 Seleção múltipla de PDFs
+- 🔤 Arquivos PDF inicialmente organizados em ordem alfabética crescente
 - 🖼️ Miniatura da primeira página de cada PDF na lista principal
 - ↻ Rotação individual das páginas antes da mesclagem
 - ↻ Rotação individual das páginas ao separar um PDF
@@ -32,7 +33,8 @@ Aplicação web simples e moderna para mesclar arquivos PDF e converter imagens 
    - Arraste e solte os arquivos PDF diretamente na área
 
 3. **Organize os arquivos**
-   - Os arquivos aparecem em uma grade de duas colunas; arraste ou use as setas para escolher a ordem da mesclagem
+   - Os arquivos aparecem inicialmente em ordem alfabética crescente, em uma grade de duas colunas
+   - Arraste ou use as setas para escolher outra ordem para a mesclagem
    - Clique em um arquivo para visualizar todas as páginas e girar individualmente cada uma em 90°
    - Você pode remover arquivos clicando no botão ✕
 
