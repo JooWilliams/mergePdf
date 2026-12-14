@@ -23,28 +23,63 @@
     <header class="app-header">
       <a class="brand" href="#" aria-label="UNIX.MERGE - início">UNIX.MERGE</a>
       <div class="privacy-badge">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true">
           <rect x="4" y="10" width="16" height="11" rx="2" />
           <path d="M8 10V7a4 4 0 0 1 8 0v3" />
         </svg>
-        <span>Processado no seu navegador. Seus arquivos não saem do computador.</span>
+        <span
+          >Processado no seu navegador. Seus arquivos não saem do
+          computador.</span
+        >
       </div>
     </header>
 
     <nav class="tool-tabs" role="tablist" aria-label="Ferramentas PDF">
-      <button class="tool-tab active" id="mergeTab" type="button" role="tab" aria-selected="true" aria-controls="mergeView" data-tool="merge">
+      <button
+        class="tool-tab active"
+        id="mergeTab"
+        type="button"
+        role="tab"
+        aria-selected="true"
+        aria-controls="mergeView"
+        data-tool="merge">
         Juntar PDFs
       </button>
-      <button class="tool-tab" id="splitterTab" type="button" role="tab" aria-selected="false" aria-controls="splitterView" data-tool="splitter">
+      <button
+        class="tool-tab"
+        id="splitterTab"
+        type="button"
+        role="tab"
+        aria-selected="false"
+        aria-controls="splitterView"
+        data-tool="splitter">
         Separar PDF
       </button>
-      <button class="tool-tab" id="converterTab" type="button" role="tab" aria-selected="false" aria-controls="converterView" data-tool="converter">
+      <button
+        class="tool-tab"
+        id="converterTab"
+        type="button"
+        role="tab"
+        aria-selected="false"
+        aria-controls="converterView"
+        data-tool="converter">
         Imagem para PDF
       </button>
     </nav>
 
     <main class="app-main">
-      <section class="tool-view merge-view" id="mergeView" role="tabpanel" aria-labelledby="mergeTab">
+      <section
+        class="tool-view merge-view"
+        id="mergeView"
+        role="tabpanel"
+        aria-labelledby="mergeTab">
         <div class="tool-heading">
           <h1>Junte múltiplos PDFs em um só</h1>
           <p>Arraste, reordene e baixe em segundos. Grátis e sem cadastro.</p>
@@ -52,13 +87,21 @@
         <div class="container">
           <div class="upload-area" id="uploadArea">
             <div class="upload-icon" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2">
                 <path d="M12 16V4m0 0L7 9m5-5 5 5" />
                 <path d="M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4" />
               </svg>
             </div>
             <div class="upload-text">Solte seus PDFs aqui</div>
-            <button class="select-files-btn" id="selectFilesBtn" type="button">Selecionar arquivos</button>
+            <button class="select-files-btn" id="selectFilesBtn" type="button">
+              Selecionar arquivos
+            </button>
             <div class="upload-hint">Apenas arquivos PDF</div>
             <input type="file" id="fileInput" accept=".pdf" multiple />
           </div>
@@ -66,7 +109,9 @@
           <div class="fileCount" id="fileCount"></div>
           <div class="file-list" id="fileList"></div>
           <div class="document-actions" id="documentActions" hidden>
-            <button class="merge-btn" id="mergeBtn" disabled>Juntar Documentos</button>
+            <button class="merge-btn" id="mergeBtn" disabled>
+              Juntar Documentos
+            </button>
             <button class="clear-btn" id="clearBtn">Limpar Tudo</button>
           </div>
           <div class="progress-container" id="progressContainer">
@@ -78,7 +123,12 @@
         </div>
       </section>
 
-      <section class="tool-view" id="splitterView" role="tabpanel" aria-labelledby="splitterTab" hidden>
+      <section
+        class="tool-view"
+        id="splitterView"
+        role="tabpanel"
+        aria-labelledby="splitterTab"
+        hidden>
         <div class="tool-heading">
           <h1>Separe as páginas do PDF</h1>
           <p>Escolha um arquivo e defina quais páginas deseja extrair.</p>
@@ -89,31 +139,52 @@
             <span class="upload-text">Clique para escolher um PDF</span>
             <span class="upload-hint">Máx. 50MB</span>
           </label>
-          <input type="file" id="splitPdfInput" accept=".pdf,application/pdf" hidden />
+          <input
+            type="file"
+            id="splitPdfInput"
+            accept=".pdf,application/pdf"
+            hidden />
           <p class="selected-images" id="selectedSplitPdf" aria-live="polite">
             Nenhum PDF selecionado
           </p>
-          <div class="split-preview" id="splitPreview" aria-label="Prévia das páginas"></div>
+          <div
+            class="split-preview"
+            id="splitPreview"
+            aria-label="Prévia das páginas"></div>
           <label class="page-range-label" for="pageRangeInput">
             Páginas ou intervalos
             <input
               type="text"
               id="pageRangeInput"
               placeholder="Ex: 1-3, 5, 7-8"
-              autocomplete="off"
-            />
+              autocomplete="off" />
           </label>
-          <p class="range-hint">Deixe em branco para baixar uma página por arquivo.</p>
-          <div class="converter-message" id="splitterMessage" role="status" aria-live="polite"></div>
+          <p class="range-hint">
+            Deixe em branco para baixar uma página por arquivo.
+          </p>
+          <div
+            class="converter-message"
+            id="splitterMessage"
+            role="status"
+            aria-live="polite"></div>
           <div class="tool-form-actions">
-            <button class="converter-submit-btn" id="splitBtn" type="button" disabled>
+            <button
+              class="converter-submit-btn"
+              id="splitBtn"
+              type="button"
+              disabled>
               Separar PDF
             </button>
           </div>
         </div>
       </section>
 
-      <section class="tool-view" id="converterView" role="tabpanel" aria-labelledby="converterTab" hidden>
+      <section
+        class="tool-view"
+        id="converterView"
+        role="tabpanel"
+        aria-labelledby="converterTab"
+        hidden>
         <div class="tool-heading">
           <h1>Converta imagens para PDF</h1>
           <p>Escolha uma ou mais imagens para criar seu documento.</p>
@@ -122,16 +193,29 @@
           <label class="image-upload-area" for="imageInput">
             <span class="upload-icon" aria-hidden="true">+</span>
             <span class="upload-text">Clique para escolher imagens</span>
-            <span class="upload-hint">PNG, JPG, WEBP, GIF e outros formatos de imagem</span>
+            <span class="upload-hint"
+              >PNG, JPG, WEBP, GIF e outros formatos de imagem</span
+            >
           </label>
           <input type="file" id="imageInput" accept="image/*" multiple hidden />
           <p class="selected-images" id="selectedImages" aria-live="polite">
             Nenhuma imagem selecionada
           </p>
-          <div class="image-preview-grid" id="imagePreview" aria-label="Prévia das imagens selecionadas"></div>
-          <div class="converter-message" id="converterMessage" role="status" aria-live="polite"></div>
+          <div
+            class="image-preview-grid"
+            id="imagePreview"
+            aria-label="Prévia das imagens selecionadas"></div>
+          <div
+            class="converter-message"
+            id="converterMessage"
+            role="status"
+            aria-live="polite"></div>
           <div class="tool-form-actions">
-            <button class="converter-submit-btn" id="convertBtn" type="button" disabled>
+            <button
+              class="converter-submit-btn"
+              id="convertBtn"
+              type="button"
+              disabled>
               Converter para PDF
             </button>
           </div>
@@ -148,14 +232,30 @@
           <h2 id="pageRotationTitle">Visualizar páginas</h2>
           <p id="pageRotationSummary">Carregando páginas...</p>
         </div>
-        <button class="dialog-close-btn" id="closePageRotationBtn" type="button" aria-label="Fechar">
+        <button
+          class="dialog-close-btn"
+          id="closePageRotationBtn"
+          type="button"
+          aria-label="Fechar">
           &times;
         </button>
       </div>
-      <div class="converter-message" id="pageRotationMessage" role="status" aria-live="polite"></div>
-      <div class="page-rotation-preview" id="pageRotationPreview" aria-label="Páginas do PDF"></div>
+      <div
+        class="converter-message"
+        id="pageRotationMessage"
+        role="status"
+        aria-live="polite"></div>
+      <div
+        class="page-rotation-preview"
+        id="pageRotationPreview"
+        aria-label="Páginas do PDF"></div>
       <div class="converter-dialog-actions">
-        <button class="dialog-cancel-btn" id="donePageRotationBtn" type="button">Concluir</button>
+        <button
+          class="dialog-cancel-btn"
+          id="donePageRotationBtn"
+          type="button">
+          Concluir
+        </button>
       </div>
     </dialog>
 

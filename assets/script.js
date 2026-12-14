@@ -51,6 +51,39 @@ let splitPreviewRequest = 0;
 let isSplittingPdf = false;
 let selectedPageNumbers = new Set();
 const splitPageRotations = new Map();
+const previewQueue = [];
+let activePreviewTasks = 0;
+const MAX_ACTIVE_PREVIEW_TASKS = 4;
+
+function runPreviewTask(task) {
+  return new Promise((resolve, reject) => {
+    previewQueue.push(async () => {
+      activePreviewTasks++;
+      try {
+        resolve(await task());
+      } catch (error) {
+        reject(error);
+      } finally {
+        activePreviewTasks--;
+        drainPreviewQueue();
+      }
+    });
+    drainPreviewQueue();
+  });
+}
+
+function drainPreviewQueue() {
+  while (
+    activePreviewTasks < MAX_ACTIVE_PREVIEW_TASKS &&
+    previewQueue.length > 0
+  ) {
+    previewQueue.shift()();
+  }
+}
+
+function yieldToBrowser() {
+  return new Promise((resolve) => window.setTimeout(resolve, 0));
+}
 
 toolTabs.forEach((tab) => {
   tab.addEventListener("click", () => selectTool(tab.dataset.tool));
@@ -282,7 +315,7 @@ function updateFileList() {
 
 async function renderFilePageCount(file, container) {
   try {
-    const pageCount = await getFilePageCount(file);
+    const pageCount = await runPreviewTask(() => getFilePageCount(file));
     if (container.isConnected) {
       container.textContent = `${pageCount} ${
         pageCount === 1 ? "página" : "páginas"
@@ -297,7 +330,9 @@ async function renderFilePageCount(file, container) {
 async function renderMergeThumbnail(file, container) {
   try {
     const rotation = getPageRotation(file, 0);
-    const thumbnailUrl = await getFileThumbnail(file, rotation);
+    const thumbnailUrl = await runPreviewTask(() =>
+      getFileThumbnail(file, rotation),
+    );
     if (!container.isConnected || getPageRotation(file, 0) !== rotation) return;
     container.textContent = "";
     const image = document.createElement("img");
@@ -674,6 +709,7 @@ mergeBtn.addEventListener("click", async () => {
   try {
     mergeBtn.disabled = true;
     clearBtn.disabled = true;
+    setToolTabsDisabled(true);
     progressContainer.style.display = "block";
     hideMessage();
 
@@ -704,6 +740,11 @@ mergeBtn.addEventListener("click", async () => {
         page.setRotation(degrees(rotation));
         mergedPdf.addPage(page);
       });
+
+      // Libera a interface entre arquivos grandes ou lotes com muitos PDFs.
+      if ((i + 1) % 10 === 0) {
+        await yieldToBrowser();
+      }
     }
 
     // Salvar PDF mesclado
@@ -726,6 +767,7 @@ mergeBtn.addEventListener("click", async () => {
   } finally {
     mergeBtn.disabled = false;
     clearBtn.disabled = false;
+    setToolTabsDisabled(false);
     progressContainer.style.display = "none";
     updateProgress(0);
   }
@@ -763,39 +805,54 @@ convertBtn.addEventListener("click", async () => {
 
   try {
     const pdf = await PDFDocument.create();
+    const failedFiles = [];
 
     for (const file of selectedImagesFiles) {
-      const { image, width, height } = await embedImage(pdf, file);
-      const rotation = imageRotations.get(file) || 0;
-      const pageWidth = rotation % 180 === 0 ? width : height;
-      const pageHeight = rotation % 180 === 0 ? height : width;
-      const drawingRotation = (360 - rotation) % 360;
-      let x = 0;
-      let y = 0;
-      if (drawingRotation === 90) x = height;
-      if (drawingRotation === 180) {
-        x = width;
-        y = height;
+      try {
+        const { image, width, height } = await embedImage(pdf, file);
+        const rotation = imageRotations.get(file) || 0;
+        const pageWidth = rotation % 180 === 0 ? width : height;
+        const pageHeight = rotation % 180 === 0 ? height : width;
+        const drawingRotation = (360 - rotation) % 360;
+        let x = 0;
+        let y = 0;
+        if (drawingRotation === 90) x = height;
+        if (drawingRotation === 180) {
+          x = width;
+          y = height;
+        }
+        if (drawingRotation === 270) y = width;
+        const page = pdf.addPage([pageWidth, pageHeight]);
+        page.drawImage(image, {
+          x,
+          y,
+          width,
+          height,
+          rotate: degrees(drawingRotation),
+        });
+      } catch (error) {
+        console.error(`Erro ao converter a imagem "${file.name}":`, error);
+        failedFiles.push(file.name);
       }
-      if (drawingRotation === 270) y = width;
-      const page = pdf.addPage([pageWidth, pageHeight]);
-      page.drawImage(image, {
-        x,
-        y,
-        width,
-        height,
-        rotate: degrees(drawingRotation),
-      });
+    }
+
+    if (pdf.getPageCount() === 0) {
+      throw new Error(
+        `Nenhuma imagem pôde ser convertida. Arquivos com problema: ${failedFiles.join(", ")}`,
+      );
     }
 
     const pdfBytes = await pdf.save();
     downloadPdf(pdfBytes, "imagens.pdf");
-    showConverterMessage("PDF convertido. O download foi iniciado.", "success");
+    showConverterMessage(
+      failedFiles.length === 0
+        ? "PDF convertido. O download foi iniciado."
+        : `PDF convertido com ${pdf.getPageCount()} páginas. Arquivos ignorados: ${failedFiles.join(", ")}`,
+      failedFiles.length === 0 ? "success" : "error",
+    );
   } catch (error) {
     console.error("Erro ao converter imagens para PDF:", error);
-    showConverterMessage(
-      "Não foi possível converter as imagens. Verifique os arquivos e tente novamente.",
-    );
+    showConverterMessage(error.message || "Não foi possível converter as imagens. Verifique os arquivos e tente novamente.");
   } finally {
     setImageConversionState(false);
   }
@@ -920,15 +977,29 @@ function hideConverterMessage() {
 
 async function embedImage(pdf, file) {
   const bytes = await file.arrayBuffer();
+  const mimeType = file.type.toLowerCase();
+  const isJpeg =
+    mimeType === "image/jpeg" ||
+    mimeType === "image/jpg" ||
+    mimeType === "image/pjpeg" ||
+    /\.(jpe?g)$/i.test(file.name);
 
-  if (file.type === "image/png") {
-    const image = await pdf.embedPng(bytes);
-    return { image, width: image.width, height: image.height };
+  if (mimeType === "image/png" || /\.png$/i.test(file.name)) {
+    try {
+      const image = await pdf.embedPng(bytes);
+      return { image, width: image.width, height: image.height };
+    } catch (error) {
+      console.warn(`PDF-lib não reconheceu "${file.name}"; tentando o navegador.`, error);
+    }
   }
 
-  if (file.type === "image/jpeg") {
-    const image = await pdf.embedJpg(bytes);
-    return { image, width: image.width, height: image.height };
+  if (isJpeg) {
+    try {
+      const image = await pdf.embedJpg(bytes);
+      return { image, width: image.width, height: image.height };
+    } catch (error) {
+      console.warn(`PDF-lib não reconheceu "${file.name}"; tentando o navegador.`, error);
+    }
   }
 
   const imageElement = await loadImage(file);
